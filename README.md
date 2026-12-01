@@ -47,24 +47,49 @@
 
 ## 安装
 
-打开 **设置 → 插件 → 添加插件**，输入框支持三种写法，任选一种：
+打开 **设置 → 插件 → 添加插件**。
 
-| 方式 | 填什么 |
-|---|---|
-| **GitHub 仓库**（推荐） | `github:LiXin26729/dsh-chat-preset` |
-| **本地目录** | 仓库解压后的文件夹完整路径，如 `D:\dsh-chat-preset` |
-| **包名**（未发布 npm 时不可用） | — |
+### 方式一：下载 ZIP（🇨🇳 国内最稳，推荐）
 
-> 🇨🇳 **国内用户**：对话框右侧有一个 **「安装源」** 下拉，选 **「中国大陆镜像源」** 再点安装，可以绕开 GitHub 直连不稳的问题。
+1. 打开 https://github.com/LiXin26729/dsh-chat-preset
+2. 绿色 **Code** 按钮 → **Download ZIP**
+3. 解压到任意文件夹，例如 `D:\dsh-chat-preset`
+4. 在 DSH 的「添加插件」里，**填那个文件夹的完整路径**（要绝对路径，如 `D:\dsh-chat-preset`）
+5. 点安装
 
-安装完**重启 DSH**。重启后打开 **设置 → Agent 预设**，应该能看到一个 **「陪聊模式」**（角标 `chat`）。
+这条路不依赖任何网络，**一定能装**。
 
-> ⚠️ **注意格式**：GitHub 地址必须带 `github:` 前缀（如 `github:LiXin26729/dsh-chat-preset`），或者写完整网址 `https://github.com/LiXin26729/dsh-chat-preset`。直接写 `LiXin26729/dsh-chat-preset` 会被当成 npm 包名而报错「not a package name the registry accepts」。
+### 方式二：GitHub 仓库地址（网络通畅时）
 
-> ⚠️ 装完如果没看到，先确认「插件」页里 `dsh-chat-preset` 是**启用**状态，再重启一次。
+输入框填：
+
+```
+github:LiXin26729/dsh-chat-preset
+```
+
+或完整网址：
+
+```
+https://github.com/LiXin26729/dsh-chat-preset
+```
+
+> ⚠️ **格式很挑**：必须带 `github:` 前缀或写成完整 `https://` 网址。直接写 `LiXin26729/dsh-chat-preset` 会被当成 npm 包名，报错「not a package name the registry accepts」。
+>
+> ⚠️ 国内直连 GitHub 经常**超时**，失败就换方式一。
+
+### 方式三：npm（发布后可用）
+
+```
+dsh-chat-preset
+```
+
+配合「安装源 → 中国大陆镜像源」使用。
 
 ---
 
+安装完**重启 DSH**。重启后打开 **设置 → Agent 预设**，应该能看到一个 **「陪聊模式」**（角标 `chat`）。
+
+> 装完如果没看到，先确认「插件」页里 `dsh-chat-preset` 是**启用**状态，再重启一次。
 ## 快速开始（新会话）
 
 1. 新建会话
