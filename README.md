@@ -67,7 +67,7 @@ DSH 社区里另有一个目标相近的包：**`dsh-chat-preset`（ChatOnly）*
 
 ### 方式一：下载 ZIP（🇨🇳 国内最稳，推荐）
 
-1. 打开 https://github.com/LiXin26729/dsh-chat-continue
+1. 打开 https://github.com/LiXin26729/dsh-chat-preset
 2. 绿色 **Code** 按钮 → **Download ZIP**
 3. 解压到任意文件夹，例如 `D:\dsh-chat-continue`
 4. 在 DSH 的「添加插件」里，**填那个文件夹的完整路径**（要绝对路径，如 `D:\dsh-chat-continue`）
@@ -80,13 +80,13 @@ DSH 社区里另有一个目标相近的包：**`dsh-chat-preset`（ChatOnly）*
 输入框填：
 
 ```
-github:LiXin26729/dsh-chat-continue
+github:LiXin26729/dsh-chat-preset
 ```
 
 或完整网址：
 
 ```
-https://github.com/LiXin26729/dsh-chat-continue
+https://github.com/LiXin26729/dsh-chat-preset
 ```
 
 > ⚠️ **格式很挑**：必须带 `github:` 前缀或写成完整 `https://` 网址。直接写 `LiXin26729/dsh-chat-continue` 会被当成 npm 包名，报错「not a package name the registry accepts」。
