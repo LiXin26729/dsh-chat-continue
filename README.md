@@ -1,4 +1,4 @@
-# dsh-chat-preset
+﻿# dsh-chat-preset
 
 把 **DeepSeek 网页/APP 的对话**接进 **DeepSeek Harness (DSH)** 时，让它**保持原来的语气、思维链和人设**。
 
@@ -51,13 +51,15 @@
 
 | 方式 | 填什么 |
 |---|---|
-| **GitHub 仓库**（推荐） | `LiXin26729/dsh-chat-preset` |
+| **GitHub 仓库**（推荐） | `github:LiXin26729/dsh-chat-preset` |
 | **本地目录** | 仓库解压后的文件夹完整路径，如 `D:\dsh-chat-preset` |
 | **包名**（未发布 npm 时不可用） | — |
 
 > 🇨🇳 **国内用户**：对话框右侧有一个 **「安装源」** 下拉，选 **「中国大陆镜像源」** 再点安装，可以绕开 GitHub 直连不稳的问题。
 
 安装完**重启 DSH**。重启后打开 **设置 → Agent 预设**，应该能看到一个 **「陪聊模式」**（角标 `chat`）。
+
+> ⚠️ **注意格式**：GitHub 地址必须带 `github:` 前缀（如 `github:LiXin26729/dsh-chat-preset`），或者写完整网址 `https://github.com/LiXin26729/dsh-chat-preset`。直接写 `LiXin26729/dsh-chat-preset` 会被当成 npm 包名而报错「not a package name the registry accepts」。
 
 > ⚠️ 装完如果没看到，先确认「插件」页里 `dsh-chat-preset` 是**启用**状态，再重启一次。
 
