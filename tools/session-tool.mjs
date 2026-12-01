@@ -1,0 +1,269 @@
+#!/usr/bin/env node
+/**
+ * dsh-chat-preset session tool
+ *
+ * 三个子命令，都是"改前先备份、改后复验"：
+ *
+ *   validate <会话>           用 DSH 自己的格式校验器验一遍
+ *   migrate  <会话>           把会话预设改成 chat（陪聊模式），并清掉投影缓存
+ *   fix      <会话>           抢救超长/被污染的导入会话：
+ *                               · 摘掉历史思维链（正文不动）
+ *                               · 把过长的工具结果压成占位
+ *                               · 删掉指向别的会话的投递标记
+ *                               · 预设改成 chat
+ *
+ * <会话> 可以是会话 id（如 session-abcd… / a443142c-…），也可以是会话目录路径。
+ *
+ * 用法：
+ *   node tools/session-tool.mjs migrate a443142c-2d12-4af7-a025-647efa71e8a6
+ *   node tools/session-tool.mjs fix a443142c-2d12-4af7-a025-647efa71e8a6
+ *   node tools/session-tool.mjs validate a443142c-2d12-4af7-a025-647efa71e8a6
+ *
+ * 所有操作都要求 DSH 已关闭（或至少那个会话没打开），否则宿主内存里的序号
+ * 会和改过的文件对不上。
+ */
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { constants, zstdCompressSync, zstdDecompressSync } from 'node:zlib'
+
+const MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
+const DSH_HOME = process.env.DSH_HOME || path.join(os.homedir(), '.dsh')
+const SESSIONS_ROOT = path.join(DSH_HOME, 'sessions')
+const CACHE_ROOT = path.join(DSH_HOME, 'storages', 'session_projcache', 'sessions')
+const DEFAULT_PRESET = 'chat'
+const PLACEHOLDER = '（此处原有较长的工具输出，已省略以节省上下文。）'
+const TOOL_CHAR_BUDGET = 8192
+
+// ---------------------------------------------------------------- 基础
+
+function fail(message) {
+  console.error(`✗ ${message}`)
+  process.exit(1)
+}
+
+/** 在一个会话 id 或目录路径里定位会话日志与 id。 */
+function locate(target) {
+  if (fs.existsSync(path.join(target, 'session.v4.jsonl.zstd'))) {
+    return { dir: target, id: path.basename(target), file: path.join(target, 'session.v4.jsonl.zstd') }
+  }
+  const direct = path.join(SESSIONS_ROOT, target)
+  if (fs.existsSync(direct)) {
+    const file = path.join(direct, 'session.v4.jsonl.zstd')
+    if (fs.existsSync(file)) return { dir: direct, id: target, file }
+  }
+  for (const workspace of fs.readdirSync(SESSIONS_ROOT, { withFileTypes: true })) {
+    if (!workspace.isDirectory()) continue
+    const candidate = path.join(SESSIONS_ROOT, workspace.name, target)
+    const file = path.join(candidate, 'session.v4.jsonl.zstd')
+    if (fs.existsSync(file)) return { dir: candidate, id: target, file }
+  }
+  return fail(`找不到会话 ${target}（在 ${SESSIONS_ROOT} 下按 id 搜索不到）`)
+}
+
+function readLog(file) {
+  const buffer = fs.readFileSync(file)
+  const starts = []
+  let index = buffer.indexOf(MAGIC)
+  while (index >= 0) { starts.push(index); index = buffer.indexOf(MAGIC, index + 1) }
+  if (starts.length === 0) fail('不是 zstd 会话日志')
+  const frames = starts.map((start, i) =>
+    zstdDecompressSync(buffer.subarray(start, i + 1 < starts.length ? starts[i + 1] : buffer.length)).toString('utf8'))
+  const lines = frames.join('').split('\n').filter(Boolean)
+  return {
+    headerText: lines[0],
+    header: JSON.parse(lines[0]),
+    events: lines.slice(1).map((line) => JSON.parse(line)),
+  }
+}
+
+function encode(headerText, events) {
+  const options = { params: { [constants.ZSTD_c_checksumFlag]: 1 } }
+  return Buffer.concat([
+    zstdCompressSync(Buffer.from(`${headerText}\n`), options),
+    zstdCompressSync(Buffer.from(`${events.map((event) => JSON.stringify(event)).join('\n')}\n`), options),
+  ])
+}
+
+function backup(session, tag) {
+  const dir = path.join(session.dir, '.backups')
+  fs.mkdirSync(dir, { recursive: true })
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+  const destination = path.join(dir, `${session.id}.${stamp}.${tag}.jsonl.zstd`)
+  fs.copyFileSync(session.file, destination)
+  return destination
+}
+
+function write(session, headerText, events) {
+  const temporary = `${session.file}.fixing`
+  fs.writeFileSync(temporary, encode(headerText, events))
+  fs.renameSync(temporary, session.file)
+}
+
+/** 用 DSH 自己的格式校验器验一遍（拿不到该包时跳过，不算失败）。 */
+async function validate(file) {
+  let catalog
+  try {
+    ({ sessionFormatCatalog: catalog } = await import('@deepseek-ai/dsh-session-format-catalog'))
+  } catch {
+    try {
+      const profileDir = process.env.DSH_PROFILE_DIR
+      if (profileDir) {
+        ({ sessionFormatCatalog: catalog } = await import(path.join(profileDir, 'node_modules', '@deepseek-ai', 'dsh-session-format-catalog', 'lib', 'index.js')))
+      }
+    } catch { /* 降级：只做结构自检 */ }
+  }
+
+  const { headerText, header, events } = readLog(file)
+  if (catalog && typeof catalog.createRestore === 'function') {
+    for (const validation of ['transformed', 'current']) {
+      try {
+        const restore = catalog.createRestore(JSON.parse(headerText), { recovery: 'strict', validation })
+        for (const event of events) restore.decodeRow(event)
+        restore.finish()
+        console.log(`  ✅ ${validation} 校验通过`)
+      } catch (error) {
+        console.log(`  ❌ ${validation} 校验失败：${error.message}`)
+        return false
+      }
+    }
+    return true
+  }
+
+  const dense = events.every((event, index) => event.seq === index)
+  console.log(`  ℹ️ 找不到 DSH 校验器，只做结构自检：seq 连续 = ${dense}，事件 ${events.length}`)
+  return dense
+}
+
+/** 改写会话头部里的预设。 */
+function withPreset(session, preset) {
+  if (session.header.agentPreset === preset) return session.headerText
+  return /"agentPreset":"[^"]*"/.test(session.headerText)
+    ? session.headerText.replace(/"agentPreset":"[^"]*"/, `"agentPreset":"${preset}"`)
+    : session.headerText.replace(/\}\s*$/, `,"agentPreset":"${preset}"}`)
+}
+
+function dropProjectionCache(id) {
+  const file = path.join(CACHE_ROOT, `${id}.json`)
+  if (fs.existsSync(file)) { fs.rmSync(file); return true }
+  return false
+}
+
+// ---------------------------------------------------------------- 三个子命令
+
+function commandMigrate(target) {
+  const session = locate(target)
+  console.log(`会话 ${session.id}｜当前预设 ${JSON.stringify(session.header.agentPreset)}`)
+  if (session.header.agentPreset === DEFAULT_PRESET) {
+    console.log(`已经是 ${DEFAULT_PRESET}，跳过。`)
+    return
+  }
+  backup(session, 'before-migrate')
+  const headerText = withPreset(session, DEFAULT_PRESET)
+  write(session, headerText, session.events)
+  console.log(`已改为 ${DEFAULT_PRESET}${dropProjectionCache(session.id) ? '，投影缓存已删除' : ''}`)
+}
+
+function commandFix(target) {
+  const session = locate(target)
+  const { events } = session
+  console.log(`会话 ${session.id}｜事件 ${events.length}｜预设 ${JSON.stringify(session.header.agentPreset)}`)
+  backup(session, 'before-fix')
+
+  // 1) 摘掉历史思维链
+  let reasoningChars = 0
+  let reasoningMessages = 0
+  for (const event of events) {
+    if (event.type !== 'assistant/message') continue
+    const content = event.data?.message?.content
+    if (!Array.isArray(content)) continue
+    const kept = content.filter((block) => block.type !== 'reasoning')
+    if (kept.length === content.length) continue
+    reasoningChars += content.length - kept.length
+    reasoningMessages += 1
+    event.data.message.content = kept
+    // 原生回放元数据按块下标对齐，摘块后必须一起丢掉
+    if (event.data.message.source && 'replayState' in event.data.message.source) delete event.data.message.source.replayState
+  }
+  console.log(`  摘除思维链：${reasoningMessages} 条消息`)
+
+  // 2) 压缩过长的工具结果
+  let trimmed = 0
+  for (const event of events) {
+    if (event.type !== 'tool/result') continue
+    const holder = Array.isArray(event.data?.content) ? event.data : event.data?.message
+    if (!holder || !Array.isArray(holder.content)) continue
+    const total = holder.content.reduce((sum, block) => sum + (block.text ?? '').length, 0)
+    if (total <= TOOL_CHAR_BUDGET) continue
+    holder.content = [{ type: 'text', text: PLACEHOLDER }]
+    trimmed += 1
+  }
+  console.log(`  压缩工具结果：${trimmed} 条`)
+
+  // 3) 删掉指向别的会话的投递标记（复制会话会留下），并重算 seq 引用
+  const foreign = new Set(events
+    .filter((event) => event.type === 'session-log-deepseek/delivery-accepted'
+      && event.data && event.data.sessionId && event.data.sessionId !== session.header.id)
+    .map((event) => event.seq))
+  let kept = events
+  if (foreign.size > 0) {
+    const remap = (seq) => { let next = seq; for (const dropped of [...foreign].sort((a, b) => a - b)) if (seq > dropped) next -= 1; return next }
+    const walk = (value) => {
+      if (!value || typeof value !== 'object') return
+      for (const [key, entry] of Object.entries(value)) {
+        if (Array.isArray(entry) && (key === 'messageSeqs' || key === 'sourceEventSeqs')) {
+          value[key] = entry.filter((seq) => !foreign.has(seq)).map(remap)
+        } else if (typeof entry === 'number' && ['throughSeq', 'startSeq', 'endSeq', 'headerSeq'].includes(key)) {
+          if (!foreign.has(entry)) value[key] = remap(entry)
+        } else walk(entry)
+      }
+    }
+    kept = events.filter((event) => !foreign.has(event.seq))
+    kept.forEach((event, index) => { event.seq = index; walk(event) })
+    console.log(`  删除外来投递标记：${foreign.size} 条（并重算 seq 引用）`)
+  }
+
+  const headerText = withPreset({ ...session, events: kept }, DEFAULT_PRESET)
+  write(session, headerText, kept)
+  dropProjectionCache(session.id)
+  console.log(`  预设 → ${DEFAULT_PRESET}；已写入 ${path.basename(session.dir)}`)
+}
+
+// ---------------------------------------------------------------- 入口
+
+const [command, target, ...rest] = process.argv.slice(2)
+if (!command || !target) {
+  console.error('用法：node tools/session-tool.mjs <migrate|fix|validate> <会话 id 或目录>')
+  process.exit(1)
+}
+
+if (command === 'validate') {
+  const session = locate(target)
+  console.log(`会话 ${session.id}`)
+  const ok = await validate(session.file)
+  process.exit(ok ? 0 : 1)
+}
+
+if (command === 'migrate') {
+  commandMigrate(target)
+  const session = locate(target)
+  await validate(session.file)
+  console.log('\n完成。重启 DSH 后生效。')
+  process.exit(0)
+}
+
+if (command === 'fix') {
+  commandFix(target)
+  const session = locate(target)
+  await validate(session.file)
+  console.log('\n完成。重启 DSH 后生效。')
+  process.exit(0)
+}
+
+if (command === 'help' || command === '--help') {
+  console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0])
+  process.exit(0)
+}
+
+fail(`未知子命令 ${command}`)
+void rest

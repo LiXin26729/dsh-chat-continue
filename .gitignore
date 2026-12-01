@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# 会话修复工具的备份目录（可能包含私密对话，绝不入库）
+.backups/
+*.jsonl.zstd

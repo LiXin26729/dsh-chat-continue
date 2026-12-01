@@ -1,0 +1,31 @@
+{
+  "name": "dsh-chat-preset",
+  "version": "0.1.0",
+  "description": "A zero-tool, official-voice chat preset for DeepSeek Harness — so conversations imported from the DeepSeek web/APP keep their original voice.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "agent-preset",
+    "chat",
+    "persona"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./zero-tools": "./lib/zero-tools.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
