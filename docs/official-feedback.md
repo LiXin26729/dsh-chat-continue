@@ -1,4 +1,4 @@
-# 给 DeepSeek Harness 的反馈（可直接粘贴到 issue / 反馈渠道）
+﻿# 给 DeepSeek Harness 的反馈（可直接粘贴到 issue / 反馈渠道）
 
 > 主题：从网页/APP 导入的会话语气与思维链改变 —— 根因定位、复现对照，以及三个可改进点
 
@@ -65,7 +65,7 @@
 
 ## 附：一个可用的临时方案
 
-我们按上面第一点做了一个 DSH 插件（`dsh-chat-preset`）：
+我们按上面第一点做了一个 DSH 插件（`dsh-chat-continue`）：
 
 - 新增零工具的 `chat` 预设（系统提示词只有官方那一句）
 - 用 `tools.restrict()` 只对使用该预设的会话屏蔽 host 层工具

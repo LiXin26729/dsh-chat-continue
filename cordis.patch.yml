@@ -1,4 +1,4 @@
-# dsh-chat-preset — 陪聊模式（零工具）
+﻿# dsh-chat-preset — 陪聊模式（零工具）
 #
 # 这个 bundle 只做一件事：往 DSH 里加一个 agent 预设 `chat`。
 #
@@ -31,7 +31,7 @@
 
           # 关键行：把这个 agent 能看到的全局工具全部屏蔽。
           - id: chat-zero-tools
-            name: 'dsh-chat-preset/zero-tools'
+            name: 'dsh-chat-continue/zero-tools'
 
           # 压缩：阈值压低一点，避免撞到窗口上限后走"紧急恢复"那条会把历史
           # 压到只剩几千 token 的路径；正常压缩保留最近约 12% 的原文。

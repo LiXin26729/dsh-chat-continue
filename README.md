@@ -1,4 +1,4 @@
-﻿# dsh-chat-preset
+﻿# dsh-chat-continue
 
 把 **DeepSeek 网页/APP 的对话**接进 **DeepSeek Harness (DSH)** 时，让它**保持原来的语气、思维链和人设**。
 
@@ -45,16 +45,32 @@
 
 ---
 
+## 与 ChatOnly 的区别
+
+DSH 社区里另有一个目标相近的包：**`dsh-chat-preset`（ChatOnly）**。它同样能去掉工具注入，**但两者定位不同，不是重复造轮子**：
+
+| | ChatOnly | 本包 dsh-chat-continue |
+|---|---|---|
+| 目标场景 | 新开短对话、模型能力评测 | **把网页/APP 的长对话搬过来继续聊** |
+| 压缩 | **完全没有**（超出窗口直接失败） | 有：阈值提前 + 保留最近 12% 原文 |
+| 系统提示词 | 来自文件，默认空，可热改 | 固定为官方那一句 |
+| 会话迁移/修复工具 | 无 | 有（`migrate` / `fix` / `validate`） |
+| 去掉"工作目录"消息 | ✅ 已去掉 | ❌ 仍保留（144 字，每会话一次） |
+
+一句话：
+
+- 对话只有几十轮、想拿它做**纯净评测** → 用 ChatOnly。
+- 历史已经几十万 token、要**接着聊下去** → 只有本包能撑住（省掉压缩就会直接撞窗）。
 ## 安装
 
 打开 **设置 → 插件 → 添加插件**。
 
 ### 方式一：下载 ZIP（🇨🇳 国内最稳，推荐）
 
-1. 打开 https://github.com/LiXin26729/dsh-chat-preset
+1. 打开 https://github.com/LiXin26729/dsh-chat-continue
 2. 绿色 **Code** 按钮 → **Download ZIP**
-3. 解压到任意文件夹，例如 `D:\dsh-chat-preset`
-4. 在 DSH 的「添加插件」里，**填那个文件夹的完整路径**（要绝对路径，如 `D:\dsh-chat-preset`）
+3. 解压到任意文件夹，例如 `D:\dsh-chat-continue`
+4. 在 DSH 的「添加插件」里，**填那个文件夹的完整路径**（要绝对路径，如 `D:\dsh-chat-continue`）
 5. 点安装
 
 这条路不依赖任何网络，**一定能装**。
@@ -64,23 +80,23 @@
 输入框填：
 
 ```
-github:LiXin26729/dsh-chat-preset
+github:LiXin26729/dsh-chat-continue
 ```
 
 或完整网址：
 
 ```
-https://github.com/LiXin26729/dsh-chat-preset
+https://github.com/LiXin26729/dsh-chat-continue
 ```
 
-> ⚠️ **格式很挑**：必须带 `github:` 前缀或写成完整 `https://` 网址。直接写 `LiXin26729/dsh-chat-preset` 会被当成 npm 包名，报错「not a package name the registry accepts」。
+> ⚠️ **格式很挑**：必须带 `github:` 前缀或写成完整 `https://` 网址。直接写 `LiXin26729/dsh-chat-continue` 会被当成 npm 包名，报错「not a package name the registry accepts」。
 >
 > ⚠️ 国内直连 GitHub 经常**超时**，失败就换方式一。
 
 ### 方式三：npm（发布后可用）
 
 ```
-dsh-chat-preset
+dsh-chat-continue
 ```
 
 配合「安装源 → 中国大陆镜像源」使用。
@@ -89,7 +105,7 @@ dsh-chat-preset
 
 安装完**重启 DSH**。重启后打开 **设置 → Agent 预设**，应该能看到一个 **「陪聊模式」**（角标 `chat`）。
 
-> 装完如果没看到，先确认「插件」页里 `dsh-chat-preset` 是**启用**状态，再重启一次。
+> 装完如果没看到，先确认「插件」页里 `dsh-chat-continue` 是**启用**状态，再重启一次。
 ## 快速开始（新会话）
 
 1. 新建会话
