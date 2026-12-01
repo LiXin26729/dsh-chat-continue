@@ -27,12 +27,12 @@
               ],
     "repository":  {
                        "type":  "git",
-                       "url":  "git+https://github.com/LiXin26729/dsh-chat-preset.git"
+                       "url":  "git+https://github.com/LiXin26729/dsh-chat-continue.git"
                    },
     "bugs":  {
-                 "url":  "https://github.com/LiXin26729/dsh-chat-preset/issues"
+                 "url":  "https://github.com/LiXin26729/dsh-chat-continue/issues"
              },
-    "homepage":  "https://github.com/LiXin26729/dsh-chat-preset#readme",
+    "homepage":  "https://github.com/LiXin26729/dsh-chat-continue#readme",
     "dsh":  {
                 "bundle":  {
                                "patch":  "./cordis.patch.yml"
