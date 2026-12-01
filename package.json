@@ -19,10 +19,20 @@
   },
   "files": [
     "lib",
+    "tools",
+    "docs",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LiXin26729/dsh-chat-preset.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LiXin26729/dsh-chat-preset/issues"
+  },
+  "homepage": "https://github.com/LiXin26729/dsh-chat-preset#readme",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
