@@ -1,41 +1,41 @@
 {
-    "name":  "dsh-chat-continue",
-    "version":  "0.1.0",
-    "description":  "Continue DeepSeek web/APP conversations inside DeepSeek Harness without losing the voice: a zero-tool chat preset plus session migration tools.",
-    "private": false,
-    "type":  "module",
-    "license":  "MIT",
-    "keywords":  [
-                     "dsh",
-                     "deepseek-harness",
-                     "agent-preset",
-                     "chat",
-                     "persona"
-                 ],
-    "exports":  {
-                    ".":  "./lib/index.js",
-                    "./zero-tools":  "./lib/zero-tools.js",
-                    "./package.json":  "./package.json"
-                },
-    "files":  [
-                  "lib",
-                  "tools",
-                  "docs",
-                  "cordis.patch.yml",
-                  "README.md",
-                  "LICENSE"
-              ],
-    "repository":  {
-                       "type":  "git",
-                       "url":  "git+https://github.com/LiXin26729/dsh-chat-continue.git"
-                   },
-    "bugs":  {
-                 "url":  "https://github.com/LiXin26729/dsh-chat-continue/issues"
-             },
-    "homepage":  "https://github.com/LiXin26729/dsh-chat-continue#readme",
-    "dsh":  {
-                "bundle":  {
-                               "patch":  "./cordis.patch.yml"
-                           }
-            }
+  "name": "dsh-chat-continue",
+  "version": "0.1.1",
+  "description": "Continue DeepSeek web/APP conversations inside DeepSeek Harness without losing the voice: a zero-tool chat preset plus session migration tools.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "agent-preset",
+    "chat",
+    "persona"
+  ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./zero-tools": "./lib/zero-tools.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "tools",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LiXin26729/dsh-chat-continue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LiXin26729/dsh-chat-continue/issues"
+  },
+  "homepage": "https://github.com/LiXin26729/dsh-chat-continue#readme",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

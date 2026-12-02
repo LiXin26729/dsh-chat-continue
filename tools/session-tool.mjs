@@ -167,26 +167,34 @@ function commandMigrate(target) {
 
 function commandFix(target) {
   const session = locate(target)
-  const { events } = session
+  const log = readLog(session.file)
+  const { events } = log
+  session.header = log.header
   console.log(`会话 ${session.id}｜事件 ${events.length}｜预设 ${JSON.stringify(session.header.agentPreset)}`)
   backup(session, 'before-fix')
 
-  // 1) 摘掉历史思维链
-  let reasoningChars = 0
+  // 1) 摘掉历史思维链，但保留最近 N 条
+  //    为什么保留：模型会模仿历史里的思维链语言。全摘光，它会退回默认的英文思考；
+  //    留几条中文先例，衔接过来的对话才会接着用中文思考（这是实测出来的）。
+  const keepCount = Number(process.env.KEEP_REASONING ?? 20)
+  const assistantIndexes = []
+  events.forEach((event, index) => { if (event.type === 'assistant/message') assistantIndexes.push(index) })
+  const keepSet = new Set(assistantIndexes.slice(-keepCount))
   let reasoningMessages = 0
-  for (const event of events) {
-    if (event.type !== 'assistant/message') continue
+  let reasoningKept = 0
+  events.forEach((event, index) => {
+    if (event.type !== 'assistant/message') return
     const content = event.data?.message?.content
-    if (!Array.isArray(content)) continue
-    const kept = content.filter((block) => block.type !== 'reasoning')
-    if (kept.length === content.length) continue
-    reasoningChars += content.length - kept.length
-    reasoningMessages += 1
-    event.data.message.content = kept
+    if (!Array.isArray(content)) return
+    const hasReasoning = content.some((block) => block.type === 'reasoning')
+    if (!hasReasoning) return
+    if (keepSet.has(index)) { reasoningKept += 1; return }
+    event.data.message.content = content.filter((block) => block.type !== 'reasoning')
     // 原生回放元数据按块下标对齐，摘块后必须一起丢掉
     if (event.data.message.source && 'replayState' in event.data.message.source) delete event.data.message.source.replayState
-  }
-  console.log(`  摘除思维链：${reasoningMessages} 条消息`)
+    reasoningMessages += 1
+  })
+  console.log(`  摘除思维链：${reasoningMessages} 条消息（保留最近 ${reasoningKept} 条作为语言先例）`)
 
   // 2) 压缩过长的工具结果
   let trimmed = 0
@@ -224,17 +232,87 @@ function commandFix(target) {
     console.log(`  删除外来投递标记：${foreign.size} 条（并重算 seq 引用）`)
   }
 
-  const headerText = withPreset({ ...session, events: kept }, DEFAULT_PRESET)
+  const headerText = withPreset({ header: log.header, headerText: log.headerText }, DEFAULT_PRESET)
   write(session, headerText, kept)
   dropProjectionCache(session.id)
   console.log(`  预设 → ${DEFAULT_PRESET}；已写入 ${path.basename(session.dir)}`)
+}
+
+/**
+ * 截断：只保留最近的一段原文，让超长导入的会话能打开。
+ *
+ * 副作用：更早的历史会丢失（不是摘要，是真的没有）。所以只有在 fix 之后
+ * 仍然超出窗口时才用。
+ */
+function commandTruncate(target, chars) {
+  const session = locate(target)
+  const log = readLog(session.file)
+  const events = log.events
+
+  const surfaceChars = new Map()
+  const contentOf = (event) => {
+    const content = Array.isArray(event.data?.content) ? event.data.content
+      : Array.isArray(event.data?.message?.content) ? event.data.message.content : []
+    return content.reduce((sum, block) => sum + (block.text ?? '').length, 0)
+  }
+
+  // 从末尾往前累计字符，找最近的 turn/start 作为切点
+  let accumulated = 0
+  let cut = null
+  let baseTurn = null
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index]
+    if (['user/message', 'assistant/message', 'system/message'].includes(event.type)) accumulated += contentOf(event)
+    if (event.type === 'turn/start' && accumulated <= chars) {
+      cut = { index, turn: event.data.turn }
+      baseTurn = event.data.turn
+    }
+  }
+  if (!cut) fail('没有合适的切点：目标太小了')
+
+  const kept = events.slice(cut.index).filter((event) => !event.type.startsWith('compaction/')
+    && !event.type.startsWith('session-log-deepseek/')
+    && event.type !== 'session/title' && event.type !== 'session/end-seed'
+    && !(event.type === 'user/message' && event.surfaceOp && event.surfaceOp.op === 'replace'))
+
+  const out = []
+  let seq = 0
+  let headDone = false
+  const now = Date.now()
+  const push = (type, data, extra = {}) => out.push({ type, data, seq: seq++, time: now, ...extra })
+  for (const event of kept) {
+    const data = { ...(event.data ?? {}) }
+    if (typeof data.turn === 'number') data.turn = data.turn - baseTurn + 1
+    const extra = {}
+    if (event.surfaceOp !== undefined) extra.surfaceOp = event.surfaceOp
+    push(event.type, data, extra)
+    if (!headDone && event.type === 'step/start') {
+      push('system/message', {
+        turn: 1, step: 1,
+        message: { id: `sys-${Date.now()}`, role: 'system', content: [], source: { kind: 'system-prompt' } },
+      }, { surfaceOp: 'append' })
+      headDone = true
+    }
+  }
+  push('session/title', {
+    title: log.events.find((event) => event.type === 'session/title')?.data?.title ?? '导入的对话',
+    messageSeqs: [], source: { kind: 'user' },
+  })
+  push('session/end-seed', {})
+
+  const headerText = withPreset({ header: log.header, headerText: log.headerText }, log.header.agentPreset ?? DEFAULT_PRESET)
+  backup(session, 'before-truncate')
+  write(session, headerText, out)
+  dropProjectionCache(session.id)
+  console.log(`  截断：保留第 ${cut.turn} 轮起共 ${out.length} 个事件（原 ${events.length}）`)
+  console.log(`  提示：更早的历史已丢失，只剩原文，没有摘要。`)
 }
 
 // ---------------------------------------------------------------- 入口
 
 const [command, target, ...rest] = process.argv.slice(2)
 if (!command || !target) {
-  console.error('用法：node tools/session-tool.mjs <migrate|fix|validate> <会话 id 或目录>')
+  console.error('用法：node tools/session-tool.mjs <migrate|fix|validate|truncate> <会话 id 或目录> [--chars 1140000]')
   process.exit(1)
 }
 
@@ -255,6 +333,16 @@ if (command === 'migrate') {
 
 if (command === 'fix') {
   commandFix(target)
+  const session = locate(target)
+  await validate(session.file)
+  console.log('\n完成。重启 DSH 后生效。')
+  process.exit(0)
+}
+
+if (command === 'truncate') {
+  const charsIndex = process.argv.indexOf('--chars')
+  const chars = charsIndex >= 0 ? Number(process.argv[charsIndex + 1]) : 1140000
+  commandTruncate(target, chars)
   const session = locate(target)
   await validate(session.file)
   console.log('\n完成。重启 DSH 后生效。')
