@@ -31,7 +31,8 @@ const MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
 const DSH_HOME = process.env.DSH_HOME || path.join(os.homedir(), '.dsh')
 const SESSIONS_ROOT = path.join(DSH_HOME, 'sessions')
 const CACHE_ROOT = path.join(DSH_HOME, 'storages', 'session_projcache', 'sessions')
-const DEFAULT_PRESET = 'chat'
+const presetIdx = process.argv.indexOf('--preset')
+const DEFAULT_PRESET = presetIdx >= 0 ? process.argv[presetIdx + 1] : 'chat'
 const PLACEHOLDER = '（此处原有较长的工具输出，已省略以节省上下文。）'
 const TOOL_CHAR_BUDGET = 8192
 
