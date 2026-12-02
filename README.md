@@ -1,4 +1,4 @@
-# dsh-chat-continue
+﻿# dsh-chat-continue
 
 把 **DeepSeek 网页/APP 的对话**接进 **DeepSeek Harness (DSH)** 时，让它**保持原来的语气、思维链和人设**。
 
@@ -65,45 +65,37 @@ DSH 社区里另有一个目标相近的包：**`dsh-chat-preset`（ChatOnly）*
 
 打开 **设置 → 插件 → 添加插件**。
 
-### 方式一：下载 ZIP（🇨🇳 国内最稳，推荐）
-
-1. 打开 https://github.com/LiXin26729/dsh-chat-continue
-2. 绿色 **Code** 按钮 → **Download ZIP**
-3. 解压到任意文件夹，例如 `D:\dsh-chat-continue`
-4. 在 DSH 的「添加插件」里，**填那个文件夹的完整路径**（要绝对路径，如 `D:\dsh-chat-continue`）
-5. 点安装
-
-这条路不依赖任何网络，**一定能装**。
-
-### 方式二：GitHub 仓库地址（网络通畅时）
+### 方式一：npm（🇨🇳 国内推荐）
 
 输入框填：
-
-```
-github:LiXin26729/dsh-chat-continue
-```
-
-或完整网址：
-
-```
-https://github.com/LiXin26729/dsh-chat-continue
-```
-
-> ⚠️ **格式很挑**：必须带 `github:` 前缀或写成完整 `https://` 网址。直接写 `LiXin26729/dsh-chat-continue` 会被当成 npm 包名，报错「not a package name the registry accepts」。
->
-> ⚠️ 国内直连 GitHub 经常**超时**，失败就换方式一。
-
-### 方式三：npm（发布后可用）
 
 ```
 dsh-chat-continue
 ```
 
-配合「安装源 → 中国大陆镜像源」使用。
+右侧 **「安装源」选「中国大陆镜像源」** → 点安装。走镜像，不受 GitHub 影响。
+
+### 方式二：下载 ZIP（不依赖 npm 时最稳）
+
+1. 打开 https://github.com/LiXin26729/dsh-chat-continue
+2. 绿色 **Code** → **Download ZIP**
+3. 解压到任意目录，例如 `D:\dsh-chat-continue`
+4. 在「添加插件」里填**该文件夹的完整路径**（绝对路径）
+5. 点安装
+
+### 方式三：GitHub 仓库地址（网络通畅时）
+
+```
+github:LiXin26729/dsh-chat-continue
+```
+
+> ⚠️ 必须带 `github:` 前缀，或写成完整 `https://` 网址。直接写 `LiXin26729/dsh-chat-continue` 会被当成 npm 包名而报错。
+>
+> ⚠️ 国内直连 GitHub 经常**超时**，失败就换方式一或二。
 
 ---
 
-安装完**重启 DSH**。重启后打开 **设置 → Agent 预设**，应该能看到一个 **「陪聊模式」**（角标 `chat`）。
+安装完**重启 DSH**。重启后打开 **设置 → Agent 预设**，应该能看到 **「陪聊模式」**（角标 `chat`）。
 
 > 装完如果没看到，先确认「插件」页里 `dsh-chat-continue` 是**启用**状态，再重启一次。
 ## 快速开始（新会话）
