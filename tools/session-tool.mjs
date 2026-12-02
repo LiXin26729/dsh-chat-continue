@@ -176,10 +176,23 @@ function commandFix(target) {
   // 1) 摘掉历史思维链，但保留最近 N 条
   //    为什么保留：模型会模仿历史里的思维链语言。全摘光，它会退回默认的英文思考；
   //    留几条中文先例，衔接过来的对话才会接着用中文思考（这是实测出来的）。
-  const keepCount = Number(process.env.KEEP_REASONING ?? 20)
+  // 预算优先：从最近往前保留，能放多少放多少；但**至少保留最后一条**（哪怕超预算），
+  // 因为语言先例只要一条就够模型"接着用中文思考"，而更早的思维链价值递减。
+  const reasoningBudget = Number(process.env.FIX_REASONING_BUDGET ?? 120000)
   const assistantIndexes = []
   events.forEach((event, index) => { if (event.type === 'assistant/message') assistantIndexes.push(index) })
-  const keepSet = new Set(assistantIndexes.slice(-keepCount))
+  const keepSet = new Set()
+  let used = 0
+  for (let i = assistantIndexes.length - 1; i >= 0; i -= 1) {
+    const index = assistantIndexes[i]
+    const content = events[index].data?.message?.content
+    if (!Array.isArray(content)) continue
+    const size = content.filter((b) => b.type === 'reasoning').reduce((sum, b) => sum + (b.text ?? '').length, 0)
+    if (size === 0) continue
+    if (keepSet.size > 0 && used + size > reasoningBudget) break
+    keepSet.add(index)
+    used += size
+  }
   let reasoningMessages = 0
   let reasoningKept = 0
   events.forEach((event, index) => {
@@ -194,7 +207,7 @@ function commandFix(target) {
     if (event.data.message.source && 'replayState' in event.data.message.source) delete event.data.message.source.replayState
     reasoningMessages += 1
   })
-  console.log(`  摘除思维链：${reasoningMessages} 条消息（保留最近 ${reasoningKept} 条作为语言先例）`)
+  console.log(`  摘除思维链：${reasoningMessages} 条消息（保留最近 ${reasoningKept} 条，共 ${used.toLocaleString()} 字符，作为语言先例）`)
 
   // 2) 压缩过长的工具结果
   let trimmed = 0
