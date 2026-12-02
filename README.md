@@ -75,6 +75,10 @@ dsh-chat-continue
 
 右侧 **「安装源」选「中国大陆镜像源」** → 点安装。走镜像，不受 GitHub 影响。
 
+> ⚠️ **刚发布的新版本可能装不上**：pnpm 有「新版本冷却期」（`minimumReleaseAge`），
+> 发布后的一段时间内只会解析到上一个版本。遇到这种情况，等一天再装，或改用
+> **方式二（下载 ZIP）**。
+
 ### 方式二：下载 ZIP（不依赖 npm 时最稳）
 
 1. 打开 https://github.com/LiXin26729/dsh-chat-continue
