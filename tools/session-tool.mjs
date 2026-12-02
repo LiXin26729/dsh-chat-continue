@@ -300,7 +300,12 @@ function commandTruncate(target, chars) {
   })
   push('session/end-seed', {})
 
-  const headerText = withPreset({ header: log.header, headerText: log.headerText }, log.header.agentPreset ?? DEFAULT_PRESET)
+  // 重写后的日志没有 inherited 标记，因此必须把 isSeeded 置为 false，
+  // 否则校验器会报 "seeded Session lacks an inherited end-seed marker"。
+  const header = { ...log.header, isSeeded: false }
+  delete header.inheritedEventCount
+  if (header.agentPreset === undefined) header.agentPreset = DEFAULT_PRESET
+  const headerText = JSON.stringify(header)
   backup(session, 'before-truncate')
   write(session, headerText, out)
   dropProjectionCache(session.id)
