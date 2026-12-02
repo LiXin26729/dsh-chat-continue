@@ -1,4 +1,4 @@
-﻿# dsh-chat-continue
+# dsh-chat-continue
 
 把 **DeepSeek 网页/APP 的对话**接进 **DeepSeek Harness (DSH)** 时，让它**保持原来的语气、思维链和人设**。
 
