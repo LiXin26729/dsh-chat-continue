@@ -63,7 +63,8 @@
     }
   },
   "scripts": {
-    "build": "node build-client.mjs"
+    "build": "node build-client.mjs",
+    "smoke": "node tools/smoke.mjs"
   },
   "peerDependencies": {
     "@deepseek-ai/schemastery": "*"
