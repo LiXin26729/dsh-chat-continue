@@ -50,9 +50,11 @@
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
 
-# 宿主级命令：/chat-fix —— 在 DSH 里体检/修复体积过大的导入会话。
-# 挂在宿主层（不在任何预设里），所以任何模式的会话都能用。
-# 它只读写 ~/.dsh/sessions 下的会话日志，不碰工作区登记与插件配置。
+# 宿主半边：/chat-fix 命令、「衔接对话」与「删除」的路由、设置项 schema。
+#
+# 行名**必须是包名本身**：DSH 用行名解析包，再读它的 dsh.client 与
+# exports["./client"] 去加载浏览器半边。写成子路径（如 .../chat-fix）
+# 不会加载客户端代码——实测踩过这个坑。
 - insert:
-    - id: chat-fix-command
-      name: 'dsh-chat-continue/chat-fix'
+    - id: dsh-chat-continue
+      name: 'dsh-chat-continue'
