@@ -1,6 +1,6 @@
 {
   "name": "dsh-chat-continue",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Continue DeepSeek web/APP conversations inside DeepSeek Harness without losing the voice: a zero-tool chat preset plus session migration tools.",
   "private": false,
   "type": "module",
