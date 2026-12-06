@@ -43,12 +43,10 @@ async function linkSession(sessionId) {
       window.alert('衔接失败：\n' + (result.message ?? (result.problems ?? []).join('\n') ?? '未知错误'))
       return
     }
-    const lines = ['已衔接这个会话。']
+    const lines = [`已生成新会话：「${result.title || '对话'}（衔接）」`]
     for (const action of result.actions ?? []) lines.push('· ' + action)
-    if (result.before && result.after) {
-      lines.push('', `体积：${result.before.tokens.toLocaleString()} → ${result.after.tokens.toLocaleString()} tokens`)
-    }
-    lines.push('', '现在请退出 DSH 并重新打开，之后这个会话就能正常对话了。')
+    lines.push('', '去左侧会话列表打开它就能继续聊——原会话一个字都没动。')
+    if (!result.fit) lines.push('', '⚠️ 这个会话仍然偏大，打开后如果提示超窗，请用更大窗口的模型，或告诉我再做一次。')
     window.alert(lines.join('\n'))
   } catch (error) {
     window.alert('衔接失败：' + (error && error.message ? error.message : String(error)))
