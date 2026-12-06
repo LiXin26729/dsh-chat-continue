@@ -29,7 +29,9 @@
   "exports": {
     ".": "./lib/index.js",
     "./zero-tools": "./lib/zero-tools.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./chat-fix": "./lib/chat-fix.js",
+    "./session-fix": "./lib/session-fix.js"
   },
   "files": [
     "lib",
