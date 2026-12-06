@@ -22,10 +22,12 @@ let source = readFileSync(join(root, 'src', 'client.js'), 'utf8')
 // 只处理本项目实际用到的三种写法，够用且可控。
 source = source
   .replace(/^export function apply\(/m, 'function apply(')
-  .replace(/^export const name = /m, 'const name = ')
+  .replace(/^export const /gm, 'const ')
   .replace(/^export default /m, 'const __default = ')
 
-source += '\n\nmodule.exports.apply = apply; module.exports.name = name;\n'
+source += '\n\nmodule.exports.apply = apply;\n'
+  + 'if (typeof name !== "undefined") module.exports.name = name;\n'
+  + 'if (typeof inject !== "undefined") module.exports.inject = inject;\n'
 
 if (source.includes('return module.exports; } });')) {
   throw new Error('build-client: src/client.js 已经带有 loader 尾巴，说明它是 bundle 不是源码')

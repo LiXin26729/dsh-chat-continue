@@ -3,10 +3,24 @@
 // 只做一件事：往会话的「⋯」菜单里加两项——「衔接对话」和「删除」。
 // 真正的文件操作在宿主侧（lib/chat-fix.js 注册的路由），这里只发同源请求。
 //
-// 注意：客户端 bundle 由 build-client.mjs 包裹成
-// window.__ModuleLoader__.load({ id, factory })，react 通过 factory 的 require 注入。
+// 加载状态会回报给宿主（/client-loaded），可以用 /plugins/dsh-chat-continue/status 查，
+// 避免"静默失败、只能猜"。
 
 const ROUTE = '/plugins/dsh-chat-continue'
+
+/** 静态注入：与官方客户端插件一致的形式，服务名即 `contextMenus`。 */
+export const inject = ['contextMenus']
+
+/** 回报加载状态；失败也不能让插件本身抛错。 */
+function report(payload) {
+  try {
+    void fetch(`${ROUTE}/client-loaded`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  } catch { /* 旁路，不影响主流程 */ }
+}
 
 /** 发一个宿主请求，失败时把错误也整理成一句话。 */
 async function callHost(action, sessionId) {
@@ -29,12 +43,12 @@ async function linkSession(sessionId) {
       window.alert('衔接失败：\n' + (result.message ?? (result.problems ?? []).join('\n') ?? '未知错误'))
       return
     }
-    const lines = [`已衔接：${result.actions?.length ? '' : ''}`]
+    const lines = ['已衔接这个会话。']
     for (const action of result.actions ?? []) lines.push('· ' + action)
     if (result.before && result.after) {
       lines.push('', `体积：${result.before.tokens.toLocaleString()} → ${result.after.tokens.toLocaleString()} tokens`)
     }
-    lines.push('', '现在请**退出 DSH 并重新打开**，之后这个会话就能正常对话了。')
+    lines.push('', '现在请退出 DSH 并重新打开，之后这个会话就能正常对话了。')
     window.alert(lines.join('\n'))
   } catch (error) {
     window.alert('衔接失败：' + (error && error.message ? error.message : String(error)))
@@ -54,9 +68,8 @@ async function deleteSession(sessionId, title) {
 }
 
 export function apply(ctx) {
-  ctx.inject(['contextMenus'], (owner) => {
-    const menus = owner.get('contextMenus')
-    ctx.effect(() => menus.register({
+  try {
+    ctx.contextMenus.register({
       id: 'session.chatfix',
       target: 'session',
       order: 500,
@@ -74,8 +87,11 @@ export function apply(ctx) {
           run: () => { void deleteSession(target.sessionId, target.displayTitle) },
         },
       ],
-    }), 'chat-fix context menu')
-  })
+    })
+    report({ ok: true, inject: 'contextMenus' })
+  } catch (error) {
+    report({ ok: false, message: error && error.message ? error.message : String(error) })
+  }
 }
 
 export const name = 'dsh-chat-continue/client'
