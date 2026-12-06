@@ -7,10 +7,24 @@
   "license": "MIT",
   "keywords": [
     "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
     "deepseek-harness",
+    "cordis",
     "agent-preset",
+    "preset",
     "chat",
-    "persona"
+    "chat-preset",
+    "persona",
+    "companion",
+    "conversation",
+    "import",
+    "continuation",
+    "陪聊",
+    "聊天预设",
+    "对话导入",
+    "角色扮演",
+    "上下文"
   ],
   "exports": {
     ".": "./lib/index.js",
