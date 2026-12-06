@@ -57,7 +57,7 @@ async function linkSession(sessionId) {
 
 /** 「删除」：把会话目录移到 deleted-sessions，可找回。 */
 async function deleteSession(sessionId, title) {
-  const confirmed = window.confirm(`确定删除「${title || '这个会话'}」吗？\n\n文件会移到 deleted-sessions，需要时可以找回。`)
+  const confirmed = window.confirm(`确定删除「${title || '这个会话'}」吗？\n\n会话会移入 Windows 回收站，可以还原。`)
   if (!confirmed) return
   try {
     const result = await callHost('delete', sessionId)
