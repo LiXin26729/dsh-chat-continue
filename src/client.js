@@ -53,13 +53,15 @@ async function linkSession(sessionId) {
   }
 }
 
-/** 「删除」：把会话目录移到 deleted-sessions，可找回。 */
+/** 「删除」：先从会话列表移除（立刻反馈），文件随后移入回收站。 */
 async function deleteSession(sessionId, title) {
-  const confirmed = window.confirm(`确定删除「${title || '这个会话'}」吗？\n\n会话会移入 Windows 回收站，可以还原。`)
+  const confirmed = window.confirm(`确定删除「${title || '这个会话'}」吗？\n\n会话会从列表移除，文件移入 Windows 回收站（可还原）。`)
   if (!confirmed) return
   try {
     const result = await callHost('delete', sessionId)
-    window.alert(result.ok ? '已删除。' : '删除失败：' + (result.message ?? '未知错误'))
+    const lines = [result.ok ? (result.message ?? '已删除') : '删除失败：' + (result.message ?? '未知错误')]
+    if (result.ok) lines.push('', '提示：侧栏的刷新由 DSH 控制，可能要点开别的工作区或重启才能看到它消失。')
+    window.alert(lines.join('\n'))
   } catch (error) {
     window.alert('删除失败：' + (error && error.message ? error.message : String(error)))
   }
