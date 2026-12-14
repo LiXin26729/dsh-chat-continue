@@ -58,6 +58,16 @@ async function linkSession(sessionId, mode = 'chat') {
   }
 }
 
+/** 「切换为陪聊模式」：把已有会话的预设从 chat（官方）改成 chat-continue（我们的）。 */
+async function switchToChat(sessionId) {
+  try {
+    const result = await callHost('switch', sessionId)
+    window.alert(result.ok ? (result.message ?? '已切换') : '切换失败：' + (result.message ?? '未知错误'))
+  } catch (error) {
+    window.alert('切换失败：' + (error && error.message ? error.message : String(error)))
+  }
+}
+
 /** 「删除」：先从会话列表移除（立刻反馈），文件随后移入回收站。 */
 async function deleteSession(sessionId, title) {
   const confirmed = window.confirm(`确定删除「${title || '这个会话'}」吗？\n\n会话会从列表移除，文件移入 Windows 回收站（可还原）。`)
@@ -89,6 +99,11 @@ export function apply(ctx) {
           id: 'chatfix-link-standard',
           label: '衔接对话（标准模式）',
           run: () => { void linkSession(target.sessionId, 'standard') },
+        },
+        {
+          id: 'chatfix-switch',
+          label: '切换为陪聊模式（零工具）',
+          run: () => { void switchToChat(target.sessionId) },
         },
         {
           id: 'chatfix-delete',
