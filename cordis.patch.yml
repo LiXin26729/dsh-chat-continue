@@ -16,7 +16,7 @@
     - id: preset-chat-continue
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: chat-continue
+        id: conversation
         order: 2
         name: 对话模式
         description: 零工具，与 DeepSeek 网页/APP 同形：系统提示词只有官方那一句，请求里零工具，只保留自动压缩。
