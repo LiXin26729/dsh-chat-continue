@@ -92,7 +92,7 @@ export function apply(ctx) {
       resolve: (target) => [
         {
           id: 'chatfix-link',
-          label: '生成衔接对话',
+          label: '生成衔接对话（对话模式）',
           run: () => { void linkSession(target.sessionId, 'chat') },
         },
         {
@@ -102,7 +102,7 @@ export function apply(ctx) {
         },
         {
           id: 'chatfix-switch',
-          label: '切换为对话模式（零工具）',
+          label: '切换为对话模式',
           run: () => { void switchToChat(target.sessionId) },
         },
         {
