@@ -18,8 +18,8 @@
       config:
         id: chat-continue
         order: 2
-        name: 陪聊模式
-        description: 与 DeepSeek 网页/APP 同形：系统提示词只有官方那一句，请求里零工具，只保留自动压缩。
+        name: 对话模式
+        description: 零工具，与 DeepSeek 网页/APP 同形：系统提示词只有官方那一句，请求里零工具，只保留自动压缩。
         plugins:
           # 人设：complete 让整个系统提示词只剩这一句。
           - id: persona
