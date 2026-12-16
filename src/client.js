@@ -27,7 +27,7 @@ async function callHost(action, sessionId, extra = {}) {
   const response = await fetch(`${ROUTE}/${action}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ sessionId }),
+    body: JSON.stringify({ sessionId, ...extra }),
   })
   let payload = null
   try { payload = await response.json() } catch { payload = null }
