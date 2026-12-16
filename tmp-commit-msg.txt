@@ -1,9 +1,0 @@
-fix(1.1.4): 生成衔接对话在 0.3.0-rc.3 下行不通的三个问题
-
-- client: callHost 丢掉 extra，选择「标准模式」实际永远按「对话模式」生成
-- link: 源为种子(分叉)会话时副本保留了 inherited end-seed，rc.3 校验报
-  released v2 unseeded Session contains an inherited end-seed marker
-- link: rebuild 的 surface 栈漏记字符串 append，导致后续 replace 找不到目标、
-  被降级成 append，副本未通过 rc.3 的 current 校验；同时把 tool/result
-  replace 的 turn/step 对齐目标（只允许改 content）
-- checkStructure: 受保护头按「首条 surface 是否为 system/message」判断
