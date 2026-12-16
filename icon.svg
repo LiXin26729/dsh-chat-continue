@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <clipPath id="dsh-chat-continue-left"><polygon points="0,0 27.492,0 6.708,36 0,36"/></clipPath>
+    <clipPath id="dsh-chat-continue-right"><polygon points="27.492,0 36,0 36,36 6.708,36"/></clipPath>
+  </defs>
+  <g clip-path="url(#dsh-chat-continue-left)">
+    <path d="M2.3200000000000003 12.4 H24.72 V9.040000000000001 L33.68 18 L24.72 26.96 V23.6 H2.3200000000000003 Z" fill="#FFFFFF"/>
+  </g>
+  <g clip-path="url(#dsh-chat-continue-right)">
+    <path d="M2.3200000000000003 12.4 H24.72 V9.040000000000001 L33.68 18 L24.72 26.96 V23.6 H2.3200000000000003 Z" fill="#16171C"/>
+  </g>
+  <path d="M2.3200000000000003 12.4 H24.72 V9.040000000000001 L33.68 18 L24.72 26.96 V23.6 H2.3200000000000003 Z" stroke="#4074E4" stroke-width="1.1" stroke-linejoin="round"/>
+</svg>
