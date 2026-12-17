@@ -1,0 +1,7 @@
+fix(1.1.6): 0.3.0-rc.3 下 restrict({allow:[]}) 仍挡不住 cua_run_code
+
+cua_run_code 直接挂在 Agent 作用域上，tools.restrict() 只屏蔽继承来的工具；
+官方聊天模式是用 tool-registry-native 的 allow 白名单（连 Agent 作用域工具也受
+它限制）才滤掉它的。现在零工具在新版语义下额外用 ctx.tools.setRoot() 装一个
+空的根工具注册表，只作用于本预设的 Agent 作用域；装不上则退回 allow: []。
+旧版仍走探针 + deny。

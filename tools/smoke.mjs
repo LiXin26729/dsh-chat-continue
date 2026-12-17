@@ -54,6 +54,10 @@ try {
         }
         return () => {}
       },
+      setRoot(registry) {
+        calls.push({ setRoot: true, empty: Array.isArray(registry?.getAll?.()) && registry.getAll().length === 0 })
+        return () => {}
+      },
     }
     zero.apply({ tools, effect: (fn) => fn() })
     return calls
@@ -61,6 +65,9 @@ try {
   const newer = run('new')
   if (!newer.some((f) => Array.isArray(f.allow) && f.allow.length === 0)) {
     problems.push('新版语义：没有用 allow: [] 屏蔽全部继承工具')
+  }
+  if (!newer.some((f) => f && f.setRoot === true && f.empty === true)) {
+    problems.push('新版语义：没有装空的根工具注册表（挡不住 cua_run_code）')
   }
   const older = run('old')
   if (!older.some((f) => Array.isArray(f.deny) && f.deny.includes('cua_run_code') && f.deny.includes('working_directory'))) {
